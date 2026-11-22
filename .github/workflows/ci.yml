@@ -1,0 +1,119 @@
+# Anything (ncalc-miuix) CI — Tests & Build
+#
+# 说明:
+# 1. 所有 uses 均为 node24 运行时的最新大版本, 不会出现
+#    "Node.js 20 actions are deprecated" 警告:
+#      actions/checkout@v7             (v7.0.1,  node24)
+#      actions/setup-java@v6           (v6.3.0,  node24)
+#      gradle/actions/setup-gradle@v6  (v6.4.1,  node24, 自带 Gradle 缓存与 wrapper 校验)
+#      actions/upload-artifact@v7      (v7.0.2,  node24)
+# 2. 签名: 使用仓库 Secrets
+#      KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
+#    自动解码 .jks 并对 release APK 签名 (V2 由 AGP 按目标 SDK 自动启用)。
+#    Secret 不存在时 (如 fork PR / 本地) 自动降级为未签名 release 包。
+#    密钥只写入 $RUNNER_TEMP (任务结束自动清理), 日志中 secret 值自动脱敏。
+# 3. 守卫: 当前仓库仍为遗留 AGP 3.4.1 (Groovy DSL) 工程, jcenter 已停止服务
+#    无法在 CI 构建; 待 Kotlin/Compose/miuix 重写的 build.gradle.kts 落地后,
+#    本流水线自动开始运行 (hashFiles 守卫), 之前任务显示为跳过而非失败。
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test & Build (signed release)
+    # 仅当 Kotlin DSL 构建脚本存在 (Compose/miuix 重写落地) 后运行
+    if: ${{ hashFiles('**/build.gradle.kts') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7 # node24
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6 # node24
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle (缓存 + wrapper 校验)
+        uses: gradle/actions/setup-gradle@v6 # node24
+        with:
+          # 非 main 分支只读缓存, 避免并发污染
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Decode signing keystore
+        id: keystore
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          KS="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KS"
+          chmod 600 "$KS"
+          [ -s "$KS" ] || { echo "::error::KEYSTORE_BASE64 解码结果为空"; exit 1; }
+          if ! keytool -list -alias "$KEY_ALIAS" -keystore "$KS" \
+               -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "::error::Keystore 解析失败: 请检查 KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS"
+            exit 1
+          fi
+          # 只把文件路径传给 Gradle, 不传出密钥内容
+          echo "KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "签名密钥校验通过 (alias=$KEY_ALIAS)"
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Assemble debug & release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleDebug assembleRelease --stacktrace
+        # build.gradle.kts 读取 KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS /
+        # KEY_PASSWORD 环境变量配置 signingConfig; KEYSTORE_FILE 为空时输出
+        # 未签名的 app-release-unsigned.apk
+
+      - name: Android Lint (非阻塞, 清零后移除 continue-on-error)
+        run: ./gradlew lintDebug
+        continue-on-error: true
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v7 # node24
+        with:
+          name: apk
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+
+      - name: Upload test & lint reports (仅失败时)
+        if: failure()
+        uses: actions/upload-artifact@v7 # node24
+        with:
+          name: reports
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results-debug.*
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/release.keystore"
