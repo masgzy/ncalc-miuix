@@ -12,9 +12,9 @@
 #    自动解码 .jks 并对 release APK 签名 (V2 由 AGP 按目标 SDK 自动启用)。
 #    Secret 不存在时 (如 fork PR / 本地) 自动降级为未签名 release 包。
 #    密钥只写入 $RUNNER_TEMP (任务结束自动清理), 日志中 secret 值自动脱敏。
-# 3. 守卫: 当前仓库仍为遗留 AGP 3.4.1 (Groovy DSL) 工程, jcenter 已停止服务
-#    无法在 CI 构建; 待 Kotlin/Compose/miuix 重写的 build.gradle.kts 落地后,
-#    本流水线自动开始运行 (hashFiles 守卫), 之前任务显示为跳过而非失败。
+# 3. 原设计有 hashFiles('**/build.gradle.kts') 守卫 (旧 AGP 3.4.1 Groovy 工程时期
+#    跳过构建), 但 hashFiles 不允许用于 job 级 if —— GitHub 解析期直接判
+#    "Invalid workflow file", run 0 jobs 失败。Kotlin DSL 重写已落地, 守卫移除。
 
 name: CI
 
@@ -34,8 +34,6 @@ concurrency:
 jobs:
   build:
     name: Test & Build (signed release)
-    # 仅当 Kotlin DSL 构建脚本存在 (Compose/miuix 重写落地) 后运行
-    if: ${{ hashFiles('**/build.gradle.kts') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
