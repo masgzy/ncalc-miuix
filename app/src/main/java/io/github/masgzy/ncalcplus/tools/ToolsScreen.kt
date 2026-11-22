@@ -68,6 +68,7 @@ fun ToolsScreen(app: AppViewModel, modifier: Modifier = Modifier) {
 @Composable
 private fun SolvePanel(app: AppViewModel, modifier: Modifier = Modifier) {
     var input by rememberSaveable { mutableStateOf("x^2-4=0") }
+    var numeric by rememberSaveable { mutableStateOf(false) }
     var result by remember { mutableStateOf<SolveResult?>(null) }
 
     Column(
@@ -85,9 +86,20 @@ private fun SolvePanel(app: AppViewModel, modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        ChipsRow(
+            labels = listOf(
+                stringResource(R.string.solve_exact),
+                stringResource(R.string.solve_decimal),
+            ),
+            selectedIndex = if (numeric) 1 else 0,
+            onSelect = {
+                numeric = it == 1
+                if (result != null) result = app.evaluator.solve(input, numeric)
+            },
+        )
         AccentButton(
             label = stringResource(R.string.solve_run),
-            onClick = { result = app.evaluator.solve(input) },
+            onClick = { result = app.evaluator.solve(input, numeric) },
             modifier = Modifier.fillMaxWidth(),
         )
         result?.let { r ->

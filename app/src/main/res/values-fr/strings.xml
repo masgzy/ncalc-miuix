@@ -43,15 +43,16 @@
     <string name="deg_mode">DEG</string>
     <string name="graph_hint">y = f(x)</string>
     <string name="graph_no_x">L\'expression doit contenir x</string>
-    <string name="graph_range">x: -2π … 2π</string>
     <string name="tool_solve">Équations</string>
     <string name="tool_matrix">Matrice</string>
     <string name="tool_convert">Conversion</string>
     <string name="solve_label">Équation(s), ex. x^2-4=0 ou x+y=5;x-y=1</string>
     <string name="solve_run">Résoudre</string>
+    <string name="solve_exact">Exact</string>
+    <string name="solve_decimal">Décimal</string>
     <string name="solve_no_result">Aucune solution trouvée</string>
     <string name="solve_invalid">Aucune variable trouvée</string>
-    <string name="matrix_label">Lignes de matrice, ex. 1,2;3,4</string>
+    <string name="matrix_label">Lignes de matrice, ex. 1,2;3,4 ou 1/2,-3</string>
     <string name="matrix_det">Det</string>
     <string name="matrix_inv">Inverse</string>
     <string name="matrix_transpose">Transp.</string>

@@ -43,15 +43,16 @@
     <string name="deg_mode">DEG</string>
     <string name="graph_hint">y = f(x)</string>
     <string name="graph_no_x">Biểu thức phải chứa x</string>
-    <string name="graph_range">x: -2π … 2π</string>
     <string name="tool_solve">Phương trình</string>
     <string name="tool_matrix">Ma trận</string>
     <string name="tool_convert">Chuyển đổi</string>
     <string name="solve_label">Phương trình, vd x^2-4=0 hoặc x+y=5;x-y=1</string>
     <string name="solve_run">Giải</string>
+    <string name="solve_exact">Chính xác</string>
+    <string name="solve_decimal">Thập phân</string>
     <string name="solve_no_result">Không tìm thấy nghiệm</string>
     <string name="solve_invalid">Không tìm thấy biến</string>
-    <string name="matrix_label">Hàng ma trận, vd 1,2;3,4</string>
+    <string name="matrix_label">Hàng ma trận, vd 1,2;3,4 hoặc 1/2,-3</string>
     <string name="matrix_det">Det</string>
     <string name="matrix_inv">Inverse</string>
     <string name="matrix_transpose">Transp.</string>

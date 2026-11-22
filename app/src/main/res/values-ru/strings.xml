@@ -43,15 +43,16 @@
     <string name="deg_mode">ГРАД</string>
     <string name="graph_hint">y = f(x)</string>
     <string name="graph_no_x">Выражение должно содержать x</string>
-    <string name="graph_range">x: -2π … 2π</string>
     <string name="tool_solve">Уравнения</string>
     <string name="tool_matrix">Матрица</string>
     <string name="tool_convert">Конвертер</string>
     <string name="solve_label">Уравнения, напр. x^2-4=0 или x+y=5;x-y=1</string>
     <string name="solve_run">Решить</string>
+    <string name="solve_exact">Точно</string>
+    <string name="solve_decimal">Десятичные</string>
     <string name="solve_no_result">Решений не найдено</string>
     <string name="solve_invalid">Переменная не найдена</string>
-    <string name="matrix_label">Строки матрицы, напр. 1,2;3,4</string>
+    <string name="matrix_label">Строки матрицы, напр. 1,2;3,4 или 1/2,-3</string>
     <string name="matrix_det">Det</string>
     <string name="matrix_inv">Inverse</string>
     <string name="matrix_transpose">Transp.</string>

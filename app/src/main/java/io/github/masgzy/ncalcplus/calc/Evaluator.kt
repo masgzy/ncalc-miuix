@@ -103,7 +103,7 @@ class Evaluator {
     // ---- equation solving ----
 
     /** Solves one equation or a ';' separated system in the detected variables. */
-    fun solve(input: String): SolveResult {
+    fun solve(input: String, numeric: Boolean = false): SolveResult {
         val equations = input.split(';').mapNotNull { part ->
             val mapped = toSymja(part) ?: return@mapNotNull null
             when {
@@ -128,7 +128,8 @@ class Evaluator {
             if (raw.replace(" ", "").replace("\n", "") == "{}") {
                 SolveResult.None
             } else {
-                SolveResult.Ok(prettifySolution(raw))
+                val text = prettifySolution(raw)
+                SolveResult.Ok(if (numeric) numericize(text) else text)
             }
         } catch (t: Throwable) {
             SolveResult.Error(t.message?.take(120) ?: "error")
@@ -145,12 +146,28 @@ class Evaluator {
             .replace(",", "\n")
             .trim()
 
+    /** "x = Sqrt(2)" -> "x = 1.414214"; roots that stay symbolic keep the exact form. */
+    private fun numericize(text: String): String =
+        text.lines().joinToString("\n") { line ->
+            val parts = line.split(" = ")
+            if (parts.size == 2) {
+                val value = try {
+                    engine.eval("N(${parts[1]})").toString().toDoubleOrNull()
+                } catch (t: Throwable) {
+                    null
+                }
+                if (value != null && value.isFinite()) "${parts[0]} = ${formatNumber(value)}" else line
+            } else {
+                line
+            }
+        }
+
     // ---- matrix ----
 
-    /** Input rows are ';' separated, cells ',' separated; numeric cells only. */
+    /** Input rows are ';' separated, cells ',' separated; cells may be numbers or expressions like 1/2. */
     fun matrix(input: String, op: MatrixOp): String? {
         val rows = input.split(';').map { row -> row.split(',').map { it.trim() } }
-        if (rows.any { it.isEmpty() || it.any { cell -> cell.toDoubleOrNull() == null } }) return null
+        if (rows.any { it.isEmpty() || it.any { cell -> !isValidCell(cell) } }) return null
         val width = rows.first().size
         if (width == 0 || rows.any { it.size != width }) return null
         val matrix = rows.joinToString(",", "{", "}") { row -> row.joinToString(",", "{", "}") }
@@ -161,12 +178,25 @@ class Evaluator {
             MatrixOp.RREF -> "RowReduce($matrix)"
         }
         return try {
-            engine.eval(call).toString()
-                .replace("\n", "")
-                .replace(" ", "")
-                .replace("},{", "},\n{")
+            val result = engine.eval(call).toString()
+            val pretty = result.replace("\n", "").replace(" ", "").replace("},{", "},\n{")
+            // Symja returns the unevaluated call for singular matrices instead of throwing
+            if (op == MatrixOp.INVERSE && pretty.startsWith("Inverse(")) return null
+            pretty
         } catch (t: Throwable) {
             null
+        }
+    }
+
+    /** Numbers and exact expression cells (1/2, sqrt(2), 2^10, -3/4, ...). */
+    private fun isValidCell(cell: String): Boolean {
+        if (cell.isEmpty() || cell.any { it in ",;{}" }) return false
+        if (cell.toDoubleOrNull() != null) return true
+        return try {
+            val value = engine.eval("N($cell)").toString().toDoubleOrNull()
+            value != null && value.isFinite()
+        } catch (t: Throwable) {
+            false
         }
     }
 

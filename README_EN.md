@@ -27,9 +27,9 @@ The original Java project is kept untouched in [`legacy/`](legacy/) for referenc
 | Module | Description |
 | --- | --- |
 | Calculator | Live result preview; exact integers (9^999 keeps full precision); automatic decimal/scientific notation; `sin cos tan ln log √ π ^`; one-tap RAD/DEG angle mode switch; balanced parentheses |
-| Plotting | y = f(x) curve over x ∈ [-2π, 2π] on a Canvas, adaptive y-scaling (percentile-clamped so spikes don't flatten the view), gaps at discontinuities |
-| Equation solver | Single equations and systems (`;` separated, e.g. `x+y=5;x-y=1`), variables auto-detected, exact Symja solutions |
-| Matrix ops | Determinant, inverse, transpose, reduced row echelon form (RREF) |
+| Plotting | y = f(x) curve on a Canvas, adaptive y-scaling (percentile-clamped so spikes don't flatten the view), gaps at discontinuities; horizontal pan, pinch zoom (anchored at the pinch point), double-tap to reset |
+| Equation solver | Single equations and systems (`;` separated, e.g. `x+y=5;x-y=1`), variables auto-detected, exact Symja solutions; one-tap exact/decimal switch (numericizes root by root) |
+| Matrix ops | Determinant, inverse, transpose, reduced row echelon form (RREF); cells accept expressions like `1/2`, `sqrt(2)`, `2^10` |
 | History | Persists the last 100 calculations; tap any entry to load it back into the calculator |
 | Unit converter | 8 categories, 50+ units: length, mass, temperature, area, volume, speed, time, data (both KB and KiB systems); lives inside the Tools tab |
 | Settings | Theme (system / light / dark), key-press vibration, clear history |

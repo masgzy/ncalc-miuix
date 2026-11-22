@@ -1,7 +1,8 @@
 package io.github.masgzy.ncalcplus.graph
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,8 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -20,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -27,28 +31,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.masgzy.ncalcplus.AppViewModel
 import io.github.masgzy.ncalcplus.R
+import io.github.masgzy.ncalcplus.calc.formatNumber
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import kotlin.math.PI
 
-/** Fixed plotting window. */
-private const val X_MIN = -6.283185307179586
-private const val X_MAX = 6.283185307179586
+/** Default plotting window and gesture limits. */
+private const val DEFAULT_X_MIN = -6.283185307179586
+private const val DEFAULT_X_MAX = 6.283185307179586
 private const val SAMPLES = 240
+private const val MIN_SPAN = 0.5
+private const val MAX_SPAN = 200.0
+private const val WINDOW_LIMIT = 1000.0
 
 @Composable
 fun GraphScreen(app: AppViewModel, modifier: Modifier = Modifier) {
     var input by rememberSaveable { mutableStateOf("sin(x)") }
+    var xMin by rememberSaveable { mutableDoubleStateOf(DEFAULT_X_MIN) }
+    var xMax by rememberSaveable { mutableDoubleStateOf(DEFAULT_X_MAX) }
     var points by remember { mutableStateOf<List<Double?>>(emptyList()) }
 
-    // Debounced sampling: run after typing pauses, not on every keystroke.
-    LaunchedEffect(input, app.degreeMode) {
-        delay(300)
-        points = app.evaluator.sample(input, app.degreeMode, X_MIN, X_MAX, SAMPLES)
+    // Debounced sampling: after typing pauses or gesture stops.
+    LaunchedEffect(input, app.degreeMode, xMin, xMax) {
+        delay(250)
+        points = app.evaluator.sample(input, app.degreeMode, xMin, xMax, SAMPLES)
     }
 
     Column(modifier) {
@@ -73,7 +82,16 @@ fun GraphScreen(app: AppViewModel, modifier: Modifier = Modifier) {
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
             if (input.contains('x')) {
-                PlotCanvas(points, Modifier.fillMaxSize())
+                PlotCanvas(
+                    points = points,
+                    xMin = xMin,
+                    xMax = xMax,
+                    onWindow = { newMin, newMax ->
+                        xMin = newMin
+                        xMax = newMax
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
@@ -85,7 +103,7 @@ fun GraphScreen(app: AppViewModel, modifier: Modifier = Modifier) {
             }
         }
         Text(
-            text = stringResource(R.string.graph_range),
+            text = "x: ${formatNumber(xMin)} … ${formatNumber(xMax)}",
             fontSize = 11.sp,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 8.dp),
@@ -94,12 +112,53 @@ fun GraphScreen(app: AppViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PlotCanvas(points: List<Double?>, modifier: Modifier = Modifier) {
+private fun PlotCanvas(
+    points: List<Double?>,
+    xMin: Double,
+    xMax: Double,
+    onWindow: (Double, Double) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val curveColor = MiuixTheme.colorScheme.primary
     val gridColor = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.25f)
     val axisColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
-    Canvas(modifier) {
+    // Live reads inside the gesture handlers (pointerInput(Unit) never restarts).
+    val currentMin by rememberUpdatedState(xMin)
+    val currentMax by rememberUpdatedState(xMax)
+    val currentOnWindow by rememberUpdatedState(onWindow)
+
+    Canvas(
+        modifier = modifier
+            .pointerInput(Unit) {
+                detectTransformGestures { centroid, pan, zoom, _ ->
+                    val min = currentMin
+                    val max = currentMax
+                    val span = max - min
+                    if (span <= 0) return@detectTransformGestures
+                    // zoom anchored at the pinch centroid
+                    val f = (centroid.x / size.width).coerceIn(0f, 1f).toDouble()
+                    val anchor = min + f * span
+                    val newSpan = (span / zoom).coerceIn(MIN_SPAN, MAX_SPAN)
+                    var newMin = anchor - f * newSpan
+                    // pan: content follows the finger
+                    newMin -= pan.x * newSpan / size.width
+                    var newMax = newMin + newSpan
+                    if (newMin < -WINDOW_LIMIT) {
+                        newMin = -WINDOW_LIMIT
+                        newMax = newMin + newSpan
+                    }
+                    if (newMax > WINDOW_LIMIT) {
+                        newMax = WINDOW_LIMIT
+                        newMin = newMax - newSpan
+                    }
+                    currentOnWindow(newMin, newMax)
+                }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = { currentOnWindow(DEFAULT_X_MIN, DEFAULT_X_MAX) })
+            },
+    ) {
         val valid = points.mapIndexedNotNull { i, y -> if (y != null) i to y else null }
         if (valid.size < 2) return@Canvas
 
@@ -139,8 +198,8 @@ private fun PlotCanvas(points: List<Double?>, modifier: Modifier = Modifier) {
             val y0 = py(0.0)
             drawLine(axisColor, Offset(0f, y0), Offset(size.width, y0), strokeWidth = 2f)
         }
-        if (X_MIN < 0 && X_MAX > 0) {
-            val x0 = (0.0 - X_MIN) / (X_MAX - X_MIN) * size.width
+        if (xMin < 0 && xMax > 0) {
+            val x0 = (0.0 - xMin) / (xMax - xMin) * size.width
             drawLine(axisColor, Offset(x0.toFloat(), 0f), Offset(x0.toFloat(), size.height), strokeWidth = 2f)
         }
         // curve, broken at undefined points
