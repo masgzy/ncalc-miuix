@@ -56,14 +56,17 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Decode signing keystore
-        id: keystore
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           KS="$RUNNER_TEMP/release.keystore"
+          # secrets 不能用于 if 条件 -> 在脚本内判空, 未配置时降级为未签名 release
+          if [ -z "$(printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ')" ]; then
+            echo "::notice::未配置签名 Secrets, 跳过签名 -> 输出未签名 release APK"
+            exit 0
+          fi
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KS"
           chmod 600 "$KS"
           [ -s "$KS" ] || { echo "::error::KEYSTORE_BASE64 解码结果为空"; exit 1; }
