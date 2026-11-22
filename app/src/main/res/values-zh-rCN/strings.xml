@@ -37,4 +37,23 @@
     <string name="settings_license">许可证</string>
     <string name="about_license_value">GNU GPL v3</string>
     <string name="about_credits">基于 TranLeDuy 的 ncalc · 界面组件 miuix · 数学引擎 Symja</string>
+
+    <string name="nav_graph">图形</string>
+    <string name="nav_tools">工具</string>
+    <string name="deg_mode">角度</string>
+    <string name="graph_hint">y = f(x)</string>
+    <string name="graph_no_x">表达式需包含 x</string>
+    <string name="graph_range">x: -2π … 2π</string>
+    <string name="tool_solve">求解</string>
+    <string name="tool_matrix">矩阵</string>
+    <string name="tool_convert">换算</string>
+    <string name="solve_label">方程，如 x^2-4=0 或 x+y=5;x-y=1</string>
+    <string name="solve_run">求解</string>
+    <string name="solve_no_result">未找到解</string>
+    <string name="solve_invalid">未找到变量</string>
+    <string name="matrix_label">矩阵行，如 1,2;3,4</string>
+    <string name="matrix_det">行列式</string>
+    <string name="matrix_inv">逆矩阵</string>
+    <string name="matrix_transpose">转置</string>
+    <string name="matrix_rref">行最简形</string>
 </resources>

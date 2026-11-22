@@ -13,9 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import io.github.masgzy.ncalcplus.calc.CalculatorScreen
-import io.github.masgzy.ncalcplus.convert.UnitConverterScreen
+import io.github.masgzy.ncalcplus.graph.GraphScreen
 import io.github.masgzy.ncalcplus.history.HistoryScreen
 import io.github.masgzy.ncalcplus.settings.SettingsScreen
+import io.github.masgzy.ncalcplus.tools.ToolsScreen
 import io.github.masgzy.ncalcplus.ui.NavIcons
 import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
@@ -25,8 +26,9 @@ private data class Tab(val icon: ImageVector, val labelRes: Int)
 
 private val TABS = listOf(
     Tab(NavIcons.Calculator, R.string.nav_calculator),
+    Tab(NavIcons.Graph, R.string.nav_graph),
+    Tab(NavIcons.Tools, R.string.nav_tools),
     Tab(NavIcons.History, R.string.nav_history),
-    Tab(NavIcons.Convert, R.string.nav_convert),
     Tab(NavIcons.Settings, R.string.nav_settings),
 )
 
@@ -52,8 +54,9 @@ fun AppRoot(app: AppViewModel) {
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (tab) {
                 0 -> CalculatorScreen(app, Modifier.fillMaxSize())
-                1 -> HistoryScreen(app, Modifier.fillMaxSize())
-                2 -> UnitConverterScreen(app, Modifier.fillMaxSize())
+                1 -> GraphScreen(app, Modifier.fillMaxSize())
+                2 -> ToolsScreen(app, Modifier.fillMaxSize())
+                3 -> HistoryScreen(app, Modifier.fillMaxSize())
                 else -> SettingsScreen(app, Modifier.fillMaxSize())
             }
         }

@@ -25,6 +25,8 @@ class AppViewModel(context: Context) {
         private set
     var vibration by mutableStateOf(settings.vibration)
         private set
+    var degreeMode by mutableStateOf(settings.degreeMode)
+        private set
     var pendingExpression by mutableStateOf<String?>(null)
         private set
 
@@ -42,6 +44,11 @@ class AppViewModel(context: Context) {
     fun updateVibration(enabled: Boolean) {
         vibration = enabled
         settings.vibration = enabled
+    }
+
+    fun updateDegreeMode(enabled: Boolean) {
+        degreeMode = enabled
+        settings.degreeMode = enabled
     }
 
     fun addHistory(expression: String, result: String) {

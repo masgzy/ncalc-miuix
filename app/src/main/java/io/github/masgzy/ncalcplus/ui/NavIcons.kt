@@ -124,4 +124,36 @@ object NavIcons {
         knob(8f, 12f, 2.3f)
         knob(15.5f, 18.5f, 2.3f)
     }.build()
+
+    val Graph: ImageVector = ImageVector.Builder(
+        name = "NavGraph",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).path(fill = SolidColor(Color(0xFF000000))) {
+        // ascending bars + baseline
+        moveTo(4f, 12f); lineTo(8f, 12f); lineTo(8f, 20f); lineTo(4f, 20f); close()
+        moveTo(10f, 7f); lineTo(14f, 7f); lineTo(14f, 20f); lineTo(10f, 20f); close()
+        moveTo(16f, 3f); lineTo(20f, 3f); lineTo(20f, 20f); lineTo(16f, 20f); close()
+        moveTo(3f, 20f); lineTo(21f, 20f); lineTo(21f, 22f); lineTo(3f, 22f); close()
+    }.build()
+
+    val Tools: ImageVector = ImageVector.Builder(
+        name = "NavTools",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).path(fill = SolidColor(Color(0xFF000000))) {
+        fun dot(cx: Float, cy: Float, r: Float) {
+            moveTo(cx, cy - r)
+            arcTo(r, r, 0f, true, false, cx, cy + r)
+            arcTo(r, r, 0f, true, false, cx, cy - r)
+            close()
+        }
+        listOf(5f, 12f, 19f).forEach { y ->
+            listOf(5f, 12f, 19f).forEach { x -> dot(x, y, 2f) }
+        }
+    }.build()
 }

@@ -26,9 +26,12 @@
 
 | 模块 | 说明 |
 | --- | --- |
-| 计算器 | 实时结果预览；精确整数（9^999 不丢精度）；小数与科学计数法自动切换；`sin cos tan ln log √ π ^`（弧度制）；括号配平 |
+| 计算器 | 实时结果预览；精确整数（9^999 不丢精度）；小数与科学计数法自动切换；`sin cos tan ln log √ π ^`；RAD/DEG 角度模式一键切换；括号配平 |
+| 图形绘制 | y = f(x) 曲线绘制，x ∈ [-2π, 2π]，纵轴自适应缩放（百分位截断防止尖峰压扁视图），间断点自动断开 |
+| 方程求解 | 一元方程与方程组（`;` 分隔，如 `x+y=5;x-y=1`），自动识别变量，Symja 精确解输出 |
+| 矩阵运算 | 行列式、逆矩阵、转置、行最简形（RREF） |
 | 历史 | 持久化保存最近 100 条计算，点按任意记录可回填到计算器继续计算 |
-| 单位换算 | 8 大类 50+ 单位：长度、质量、温度、面积、体积、速度、时间、数据（KB/KiB 双制式） |
+| 单位换算 | 8 大类 50+ 单位：长度、质量、温度、面积、体积、速度、时间、数据（KB/KiB 双制式），位于工具页 |
 | 设置 | 主题（跟随系统 / 浅色 / 深色）、按键振动反馈、清空历史 |
 | 多语言 | 简体中文、English、Deutsch、Español、Français、Polski、Русский、Tiếng Việt |
 
@@ -41,11 +44,11 @@
 | Gradle | 9.9.2 |
 | miuix | 0.9.4（`miuix-ui` / `miuix-preference`） |
 | androidx.compose | 1.12（由 miuix 传递对齐，无需 BOM） |
-| minSdk / targetSdk / compileSdk | 27 / 36 / 36 |
+| minSdk / targetSdk / compileSdk | 27 / 36 / 37.2 |
 
 ## 构建
 
-要求：JDK 17+，Android SDK（platform 36）。
+要求：JDK 17+，Android SDK（platform 37）。
 
 ```bash
 # 调试包
@@ -78,6 +81,8 @@ KEY_PASSWORD=... \
 │   └── src/main/
 │       ├── java/io/github/masgzy/ncalcplus/
 │       │   ├── calc/       # 计算器界面 + Symja 求值封装
+│       │   ├── graph/      # 图形绘制（Canvas 采样绘图）
+│       │   ├── tools/      # 工具页：方程求解 / 矩阵运算
 │       │   ├── convert/    # 单位换算（8 类别单位表）
 │       │   ├── history/    # 历史记录
 │       │   ├── settings/   # 设置

@@ -37,4 +37,23 @@
     <string name="settings_license">Lizenz</string>
     <string name="about_license_value">GNU GPL v3</string>
     <string name="about_credits">Basiert auf ncalc von TranLeDuy · UI von miuix · Mathe-Engine Symja</string>
+
+    <string name="nav_graph">Graph</string>
+    <string name="nav_tools">Tools</string>
+    <string name="deg_mode">GRAD</string>
+    <string name="graph_hint">y = f(x)</string>
+    <string name="graph_no_x">Ausdruck muss x enthalten</string>
+    <string name="graph_range">x: -2π … 2π</string>
+    <string name="tool_solve">Lösen</string>
+    <string name="tool_matrix">Matrix</string>
+    <string name="tool_convert">Umrechnen</string>
+    <string name="solve_label">Gleichung(en), z. B. x^2-4=0 oder x+y=5;x-y=1</string>
+    <string name="solve_run">Lösen</string>
+    <string name="solve_no_result">Keine Lösungen gefunden</string>
+    <string name="solve_invalid">Keine Variable gefunden</string>
+    <string name="matrix_label">Matrixzeilen, z. B. 1,2;3,4</string>
+    <string name="matrix_det">Det</string>
+    <string name="matrix_inv">Inverse</string>
+    <string name="matrix_transpose">Transp.</string>
+    <string name="matrix_rref">RREF</string>
 </resources>

@@ -37,4 +37,23 @@
     <string name="settings_license">Licencja</string>
     <string name="about_license_value">GNU GPL v3</string>
     <string name="about_credits">Na podstawie ncalc autorstwa TranLeDuy · Interfejs miuix · Silnik matematyczny Symja</string>
+
+    <string name="nav_graph">Wykres</string>
+    <string name="nav_tools">Narzędzia</string>
+    <string name="deg_mode">DEG</string>
+    <string name="graph_hint">y = f(x)</string>
+    <string name="graph_no_x">Wyrażenie musi zawierać x</string>
+    <string name="graph_range">x: -2π … 2π</string>
+    <string name="tool_solve">Równania</string>
+    <string name="tool_matrix">Macierz</string>
+    <string name="tool_convert">Przelicznik</string>
+    <string name="solve_label">Równania, np. x^2-4=0 lub x+y=5;x-y=1</string>
+    <string name="solve_run">Rozwiąż</string>
+    <string name="solve_no_result">Brak rozwiązań</string>
+    <string name="solve_invalid">Nie znaleziono zmiennej</string>
+    <string name="matrix_label">Wiersze macierzy, np. 1,2;3,4</string>
+    <string name="matrix_det">Det</string>
+    <string name="matrix_inv">Inverse</string>
+    <string name="matrix_transpose">Transp.</string>
+    <string name="matrix_rref">RREF</string>
 </resources>

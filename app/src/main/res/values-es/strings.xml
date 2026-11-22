@@ -37,4 +37,23 @@
     <string name="settings_license">Licencia</string>
     <string name="about_license_value">GNU GPL v3</string>
     <string name="about_credits">Basado en ncalc de TranLeDuy · Interfaz miuix · Motor matemático Symja</string>
+
+    <string name="nav_graph">Gráfico</string>
+    <string name="nav_tools">Herram.</string>
+    <string name="deg_mode">GRAD</string>
+    <string name="graph_hint">y = f(x)</string>
+    <string name="graph_no_x">La expresión debe contener x</string>
+    <string name="graph_range">x: -2π … 2π</string>
+    <string name="tool_solve">Ecuaciones</string>
+    <string name="tool_matrix">Matriz</string>
+    <string name="tool_convert">Convertir</string>
+    <string name="solve_label">Ecuación(es), p. ej. x^2-4=0 o x+y=5;x-y=1</string>
+    <string name="solve_run">Resolver</string>
+    <string name="solve_no_result">No se encontraron soluciones</string>
+    <string name="solve_invalid">No se encontró variable</string>
+    <string name="matrix_label">Filas de matriz, p. ej. 1,2;3,4</string>
+    <string name="matrix_det">Det</string>
+    <string name="matrix_inv">Inverse</string>
+    <string name="matrix_transpose">Transp.</string>
+    <string name="matrix_rref">RREF</string>
 </resources>

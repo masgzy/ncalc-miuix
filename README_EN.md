@@ -26,9 +26,12 @@ The original Java project is kept untouched in [`legacy/`](legacy/) for referenc
 
 | Module | Description |
 | --- | --- |
-| Calculator | Live result preview; exact integers (9^999 keeps full precision); automatic decimal/scientific notation; `sin cos tan ln log √ π ^` (radians); balanced parentheses |
+| Calculator | Live result preview; exact integers (9^999 keeps full precision); automatic decimal/scientific notation; `sin cos tan ln log √ π ^`; one-tap RAD/DEG angle mode switch; balanced parentheses |
+| Plotting | y = f(x) curve over x ∈ [-2π, 2π] on a Canvas, adaptive y-scaling (percentile-clamped so spikes don't flatten the view), gaps at discontinuities |
+| Equation solver | Single equations and systems (`;` separated, e.g. `x+y=5;x-y=1`), variables auto-detected, exact Symja solutions |
+| Matrix ops | Determinant, inverse, transpose, reduced row echelon form (RREF) |
 | History | Persists the last 100 calculations; tap any entry to load it back into the calculator |
-| Unit converter | 8 categories, 50+ units: length, mass, temperature, area, volume, speed, time, data (both KB and KiB systems) |
+| Unit converter | 8 categories, 50+ units: length, mass, temperature, area, volume, speed, time, data (both KB and KiB systems); lives inside the Tools tab |
 | Settings | Theme (system / light / dark), key-press vibration, clear history |
 | Localization | 简体中文, English, Deutsch, Español, Français, Polski, Русский, Tiếng Việt |
 
@@ -41,11 +44,11 @@ The original Java project is kept untouched in [`legacy/`](legacy/) for referenc
 | Gradle | 9.9.2 |
 | miuix | 0.9.4 (`miuix-ui` / `miuix-preference`) |
 | androidx.compose | 1.12 (aligned transitively via miuix, no BOM needed) |
-| minSdk / targetSdk / compileSdk | 27 / 36 / 36 |
+| minSdk / targetSdk / compileSdk | 27 / 36 / 37.2 |
 
 ## Building
 
-Requirements: JDK 17+ and the Android SDK (platform 36).
+Requirements: JDK 17+ and the Android SDK (platform 37).
 
 ```bash
 # Debug APK
@@ -78,6 +81,8 @@ Output goes to `app/build/outputs/apk/`.
 │   └── src/main/
 │       ├── java/io/github/masgzy/ncalcplus/
 │       │   ├── calc/       # calculator screen + Symja evaluator wrapper
+│       │   ├── graph/      # function plotting (Canvas sampling)
+│       │   ├── tools/      # tools tab: equation solver / matrix ops
 │       │   ├── convert/    # unit converter (8 categories)
 │       │   ├── history/    # calculation history
 │       │   ├── settings/   # settings

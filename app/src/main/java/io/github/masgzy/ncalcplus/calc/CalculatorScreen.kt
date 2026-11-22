@@ -53,8 +53,6 @@ private val SCI_ROWS = listOf(
     listOf("ln(", "log(", "π", "^"),
 )
 
-private const val RAD_MODE = true // v1: Symja trigonometry is radians
-
 @Composable
 fun CalculatorScreen(app: AppViewModel, modifier: Modifier = Modifier) {
     var input by rememberSaveable { mutableStateOf("") }
@@ -66,7 +64,7 @@ fun CalculatorScreen(app: AppViewModel, modifier: Modifier = Modifier) {
     Column(modifier) {
         DisplayCard(
             input = input,
-            result = remember(input) { app.evaluator.evaluate(input) },
+            result = remember(input, app.degreeMode) { app.evaluator.evaluate(input, app.degreeMode) },
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -75,9 +73,11 @@ fun CalculatorScreen(app: AppViewModel, modifier: Modifier = Modifier) {
         Keypad(
             input = input,
             vibration = app.vibration,
+            degreeMode = app.degreeMode,
+            onToggleDegree = { app.updateDegreeMode(!app.degreeMode) },
             onInput = { input = it },
             onEquals = {
-                when (val result = app.evaluator.evaluate(input)) {
+                when (val result = app.evaluator.evaluate(input, app.degreeMode)) {
                     is EvalResult.Success -> {
                         app.addHistory(input, result.display)
                         input = result.display
@@ -126,6 +126,8 @@ private fun DisplayCard(input: String, result: EvalResult, modifier: Modifier = 
 private fun Keypad(
     input: String,
     vibration: Boolean,
+    degreeMode: Boolean,
+    onToggleDegree: () -> Unit,
     onInput: (String) -> Unit,
     onEquals: () -> Unit,
     modifier: Modifier = Modifier,
@@ -157,11 +159,20 @@ private fun Keypad(
                 modifier = Modifier.width(64.dp).fillMaxHeight(),
             )
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                Text(
-                    text = if (RAD_MODE) stringResource(R.string.rad_mode) else "",
-                    fontSize = 11.sp,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MiuixTheme.colorScheme.surface)
+                        .clickable(onClick = onToggleDegree)
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                ) {
+                    Text(
+                        text = stringResource(if (degreeMode) R.string.deg_mode else R.string.rad_mode),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MiuixTheme.colorScheme.primary,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(4.dp))

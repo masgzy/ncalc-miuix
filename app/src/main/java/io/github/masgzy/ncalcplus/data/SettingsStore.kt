@@ -18,8 +18,14 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_VIBRATION, false)
         set(value) = prefs.edit().putBoolean(KEY_VIBRATION, value).apply()
 
+    /** Trigonometry angle unit: false = radians (RAD), true = degrees (DEG). */
+    var degreeMode: Boolean
+        get() = prefs.getBoolean(KEY_DEGREE, false)
+        set(value) = prefs.edit().putBoolean(KEY_DEGREE, value).apply()
+
     private companion object {
         const val KEY_THEME = "theme"
         const val KEY_VIBRATION = "vibration"
+        const val KEY_DEGREE = "degree_mode"
     }
 }

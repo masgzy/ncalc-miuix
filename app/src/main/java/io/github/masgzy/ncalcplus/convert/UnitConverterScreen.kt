@@ -32,11 +32,10 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-fun UnitConverterScreen(app: AppViewModel, modifier: Modifier = Modifier) {
+fun UnitConverterContent(app: AppViewModel, modifier: Modifier = Modifier) {
     var categoryIndex by rememberSaveable { mutableIntStateOf(0) }
     var valueText by rememberSaveable { mutableStateOf("1") }
     var fromIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -54,7 +53,6 @@ fun UnitConverterScreen(app: AppViewModel, modifier: Modifier = Modifier) {
     val converted = value?.let { Units.convert(category, from, to, it) }
 
     Column(modifier) {
-        TopAppBar(title = stringResource(R.string.nav_convert))
         Column(
             modifier = Modifier
                 .fillMaxSize()

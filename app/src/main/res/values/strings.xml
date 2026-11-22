@@ -37,4 +37,23 @@
     <string name="settings_license">License</string>
     <string name="about_license_value">GNU GPL v3</string>
     <string name="about_credits">Based on ncalc by TranLeDuy · UI by miuix · Math engine by Symja</string>
+
+    <string name="nav_graph">Graph</string>
+    <string name="nav_tools">Tools</string>
+    <string name="deg_mode">DEG</string>
+    <string name="graph_hint">y = f(x)</string>
+    <string name="graph_no_x">Expression must contain x</string>
+    <string name="graph_range">x: -2π … 2π</string>
+    <string name="tool_solve">Solve</string>
+    <string name="tool_matrix">Matrix</string>
+    <string name="tool_convert">Convert</string>
+    <string name="solve_label">Equation(s), e.g. x^2-4=0 or x+y=5;x-y=1</string>
+    <string name="solve_run">Solve</string>
+    <string name="solve_no_result">No solutions found</string>
+    <string name="solve_invalid">No variable found</string>
+    <string name="matrix_label">Matrix rows, e.g. 1,2;3,4</string>
+    <string name="matrix_det">Det</string>
+    <string name="matrix_inv">Inverse</string>
+    <string name="matrix_transpose">Transpose</string>
+    <string name="matrix_rref">RREF</string>
 </resources>
