@@ -1,26 +1,8 @@
-# Anything (ncalc-miuix) CI — Tests & Build
-#
-# 说明:
-# 1. 所有 uses 均为 node24 运行时的最新大版本, 不会出现
-#    "Node.js 20 actions are deprecated" 警告:
-#      actions/checkout@v7             (v7.0.1,  node24)
-#      actions/setup-java@v6           (v6.3.0,  node24)
-#      gradle/actions/setup-gradle@v6  (v6.4.1,  node24, 自带 Gradle 缓存与 wrapper 校验)
-#      actions/upload-artifact@v7      (v7.0.2,  node24)
-# 2. 签名: 使用仓库 Secrets
-#      KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
-#    自动解码 .jks 并对 release APK 签名 (V2 由 AGP 按目标 SDK 自动启用)。
-#    Secret 不存在时 (如 fork PR / 本地) 自动降级为未签名 release 包。
-#    密钥只写入 $RUNNER_TEMP (任务结束自动清理), 日志中 secret 值自动脱敏。
-# 3. 原设计有 hashFiles('**/build.gradle.kts') 守卫 (旧 AGP 3.4.1 Groovy 工程时期
-#    跳过构建), 但 hashFiles 不允许用于 job 级 if —— GitHub 解析期直接判
-#    "Invalid workflow file", run 0 jobs 失败。Kotlin DSL 重写已落地, 守卫移除。
-
 name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -33,92 +15,63 @@ concurrency:
 
 jobs:
   build:
-    name: Test & Build (signed release)
+    name: Test and build Debug / CI APKs
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7 # node24
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6 # node24
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Setup Gradle (缓存)
-        uses: gradle/actions/setup-gradle@v6 # node24
+      - uses: gradle/actions/setup-gradle@v6
         with:
-          # 非 main 分支只读缓存, 避免并发污染
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          # gradle-wrapper.jar 与官方 9.9.2 发行版模板字节一致 (gradle wrapper
-          # 重新生成后 sha256 不变: 621008af...), 校验失败是官方 checksum 库对
-          # 新发布版本收录滞后; 库收录 9.9.2 后可删除此行恢复校验
           validate-wrappers: false
-
-      - name: Decode signing keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          KS="$RUNNER_TEMP/release.keystore"
-          # secrets 不能用于 if 条件 -> 在脚本内判空, 未配置时降级为未签名 release
-          if [ -z "$(printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ')" ]; then
-            echo "::notice::未配置签名 Secrets, 跳过签名 -> 输出未签名 release APK"
-            exit 0
-          fi
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KS"
-          chmod 600 "$KS"
-          [ -s "$KS" ] || { echo "::error::KEYSTORE_BASE64 解码结果为空"; exit 1; }
-          if ! keytool -list -alias "$KEY_ALIAS" -keystore "$KS" \
-               -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
-            echo "::error::Keystore 解析失败: 请检查 KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS"
-            exit 1
-          fi
-          # 只把文件路径传给 Gradle, 不传出密钥内容
-          echo "KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "签名密钥校验通过 (alias=$KEY_ALIAS)"
-
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
-
-      - name: Assemble debug & release APK
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleDebug assembleRelease --stacktrace
-        # build.gradle.kts 读取 KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS /
-        # KEY_PASSWORD 环境变量配置 signingConfig; KEYSTORE_FILE 为空时输出
-        # 未签名的 app-release-unsigned.apk
-
-      - name: Android Lint (非阻塞, 清零后移除 continue-on-error)
+      - name: Android Lint
         run: ./gradlew lintDebug
         continue-on-error: true
-
-      - name: Upload APKs
-        uses: actions/upload-artifact@v7 # node24
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v7
         with:
-          name: apk
+          name: ncalc-debug
           retention-days: 30
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
-
-      - name: Upload test & lint reports (仅失败时)
-        if: failure()
-        uses: actions/upload-artifact@v7 # node24
+      - name: Restore CI-only signing key
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          CI_KEYSTORE_BASE64: ${{ secrets.CI_KEYSTORE_BASE64 }}
+          CI_KEYSTORE_PASSWORD: ${{ secrets.CI_KEYSTORE_PASSWORD }}
+          CI_KEY_ALIAS: ${{ secrets.CI_KEY_ALIAS }}
+          CI_KEY_PASSWORD: ${{ secrets.CI_KEY_PASSWORD }}
+        run: |
+          set +x
+          test -n "$CI_KEYSTORE_BASE64" || { echo "::error::Missing CI signing secrets"; exit 1; }
+          umask 077
+          printf '%s' "$CI_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ci-release.p12"
+          test -s "$RUNNER_TEMP/ci-release.p12"
+          keytool -list -keystore "$RUNNER_TEMP/ci-release.p12" -storetype PKCS12 -storepass "$CI_KEYSTORE_PASSWORD" -alias "$CI_KEY_ALIAS" >/dev/null
+      - name: Build CI APK
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/ci-release.p12
+          KEYSTORE_PASSWORD: ${{ secrets.CI_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CI_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.CI_KEY_PASSWORD }}
+        run: ./gradlew assembleCi --stacktrace
+      - name: Upload CI APK
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
         with:
-          name: reports
-          retention-days: 7
-          if-no-files-found: ignore
-          path: |
-            **/build/reports/tests/
-            **/build/reports/lint-results-debug.*
-
-      - name: Cleanup keystore
+          name: ncalc-ci
+          retention-days: 30
+          path: app/build/outputs/apk/ci/*.apk
+          if-no-files-found: error
+      - name: Remove temporary CI keystore
         if: always()
-        run: rm -f "${{ runner.temp }}/release.keystore"
+        run: rm -f "$RUNNER_TEMP/ci-release.p12"

@@ -12,6 +12,9 @@
 
 English | [简体中文](README.md)
 
+> [!CAUTION]
+> **Signing key change (alpha.4+sig):** Earlier CI artifacts used a shared signing key that carries a risk of exposure; there is currently no known evidence of an actual leak. Android does not allow an APK signed with a different certificate to update an installed copy. Back up any data you need, uninstall the old app, then install the new APK. If you do not want to uninstall, you may try the signature-verification patch in [LSPosed CorePatch N](https://github.com/LSPosed/CorePatch/releases) on a compatible device. Compatibility is not guaranteed. CI test builds use a separate `.ci` application ID and CI signing key.
+
 ## Overview
 
 **NCalc++** is a modern rewrite of the classic open-source calculator [ncalc / Calculator N+](https://github.com/tranleduy2000/ncalc) by TranLeDuy:

@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.masgzy.ncalcplus"
         minSdk = 27 // Android 8.1 (watch, 385x320 @ 88ppi)
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.0-alpha.3"
+        versionCode = 4
+        versionName = "1.0.0-alpha.4+sig"
     }
 
     // CI signing: Gradle reads env vars provided by GitHub Actions secrets
@@ -34,6 +34,14 @@ android {
         release {
             signingConfig = signingConfigs.findByName("ci") // null -> unsigned APK
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        create("ci") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".ci"
+            versionNameSuffix = "-ci"
+            matchingFallbacks += listOf("release")
+            signingConfig = signingConfigs.findByName("ci")
+                ?: throw GradleException("CI build requires CI_KEYSTORE_FILE / CI_KEYSTORE_PASSWORD / CI_KEY_ALIAS / CI_KEY_PASSWORD")
         }
     }
 
