@@ -23,7 +23,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
       - name: Run release tests
-        run: ./gradlew testReleaseUnitTest --stacktrace
+        run: ./gradlew testDebugUnitTest --stacktrace
       - name: Build unsigned Release APKs
         run: ./gradlew assembleRelease --stacktrace
       - uses: actions/upload-artifact@v7
